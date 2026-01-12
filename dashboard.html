@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PLC Simulator Dashboard</title>
+
+<style>
+  * {
+    box-sizing: border-box;
+    font-family: "Segoe UI", Arial, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background: #f5f6f8;
+    color: #222;
+  }
+
+  header {
+    background: #1f252b;
+    color: white;
+    padding: 16px 30px;
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .container {
+    padding: 25px;
+  }
+
+  .card {
+    background: white;
+    border-radius: 6px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+
+  h3 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    color: #1f252b;
+  }
+
+  .row {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+
+  input, select {
+    padding: 10px;
+    width: 180px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: #f05a3b;
+  }
+
+  button {
+    background: #f05a3b;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  button.secondary {
+    background: #333;
+  }
+
+  button:hover {
+    opacity: 0.9;
+  }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  footer {
+    text-align: center;
+    padding: 10px;
+    color: #888;
+    font-size: 13px;
+  }
+</style>
+</head>
+
+<body>
+
+<header>
+  PLC Simulator Dashboard
+</header>
+
+<div class="container">
+
+  <!-- CONTINUOUS -->
+  <div class="card">
+    <h3>Continuous Shipment</h3>
+    <div class="actions">
+      <button onclick="fetch('/start')">▶ Start</button>
+      <button class="secondary" onclick="fetch('/stop')">⏹ Stop</button>
+    </div>
+  </div>
+
+  <!-- MANUAL -->
+  <div class="card">
+    <h3>Manual Shipment</h3>
+    <div class="row">
+      <input id="barcode" placeholder="Barcode">
+      <input id="l" placeholder="Length (mm)">
+      <input id="b" placeholder="Breadth (mm)">
+      <input id="h" placeholder="Height (mm)">
+      <input id="w" placeholder="Weight (kg)">
+    </div>
+    <br>
+    <button onclick="sendManual()">📦 Send Shipment</button>
+  </div>
+
+  <!-- CALIBRATION -->
+  <div class="card">
+    <h3>Calibration</h3>
+    <button onclick="fetch('/calibration')">🧪 Send Calibration Box</button>
+  </div>
+
+  <!-- CSV -->
+  <div class="card">
+    <h3>Bulk Shipment (CSV Upload)</h3>
+    <div class="row">
+      <input type="file" id="csvfile">
+      <button onclick="uploadCSV()">⬆ Upload CSV</button>
+    </div>
+    <p style="color:#666;font-size:13px;margin-top:8px;">
+      CSV Format: barcode,length,breadth,height,weight
+    </p>
+  </div>
+
+</div>
+
+<footer>
+  PLC Simulator · Industrial Test Dashboard
+</footer>
+
+<script>
+function sendManual() {
+  fetch(
+    `/manual?barcode=${barcode.value}&l=${l.value}&b=${b.value}&h=${h.value}&w=${w.value}`
+  );
+}
+
+function uploadCSV() {
+  const file = document.getElementById("csvfile").files[0];
+  if (!file) {
+    alert("Please select a CSV file");
+    return;
+  }
+
+  fetch("/upload", {
+    method: "POST",
+    body: file
+  });
+}
+</script>
+
+</body>
+</html>
